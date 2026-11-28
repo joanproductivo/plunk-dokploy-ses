@@ -50,6 +50,8 @@ Busca el síntoma; la última columna dice dónde ampliar.
 | 400 en `/v1/send` | HTML sin escapar dentro del JSON | Que la plataforma escape `{{html}}` |
 | Rechazo del remitente | `from` fuera de un dominio verificado | Usa una dirección del dominio de envío |
 | 413 en `/v1/send` o en el panel | Petición de más de 10 MB (nginx) o, de más de 2 MB fuera de `/v1/send` | Adjuntos de unos 7 MB como mucho; las imágenes, subidas al editor y no pegadas en base64 |
+| 413 `INVALID_REQUEST_BODY` («holds more than 50000 values», «is nested deeper than 64 levels») | El JSON lleva demasiados valores o niveles | Parte la petición en varias |
+| 415 `Unsupported charset` | El JSON no va en UTF-8 | Envíalo en UTF-8 |
 | 503 «Too many large sends in progress» | Más de 8 envíos grandes (más de 2 MB) a la vez | Reintenta tras el `Retry-After`; repártelos en el tiempo |
 | 429 «Too many login attempts» | 10 intentos fallidos con ese email en 15 minutos | Espera 15 minutos; un login correcto pone la cuenta a cero |
 | 429 en `/v1/track`, `/v1/send` o contactos | Límite de peticiones por proyecto (`RATE_LIMIT_ENABLED`, activado en la plantilla) | Respeta `Retry-After`. Si una integración propia lo necesita de verdad, sube `RATE_LIMIT_*_PER_SECOND` en el env |
