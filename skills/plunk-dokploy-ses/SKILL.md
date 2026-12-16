@@ -167,7 +167,7 @@ Propón estos ajustes y explica cada uno en una frase. Los cambios de env los ha
 
 ## Si alguien pide la imagen oficial
 
-La skill no la mantiene: hay demasiadas diferencias con Plunk Lite. Si alguien la necesita (por ejemplo, por el relay SMTP), díselo e investiga antes de instalar los cambios de esa versión: notas de versión, `Dockerfile`, script de arranque, migraciones y variables. Después adapta el compose; cambiar solo la línea `image` no basta. Para pasar a ella desde una instalación que ya corre con Plunk Lite, sigue antes references/plunk-lite.md §5, porque ese paso puede dañar datos.
+La skill no la mantiene: hay demasiadas diferencias con Plunk Lite. Si alguien la necesita (por ejemplo, por el relay SMTP), díselo e investiga antes de instalar los cambios de esa versión: notas de versión, `Dockerfile`, script de arranque, migraciones y variables. Después adapta el compose; cambiar solo la línea `image` no basta. Para pasar a ella desde una instalación que ya corre con Plunk Lite, sigue antes references/plunk-lite.md §5, porque ese paso puede dañar datos. Desde la 0.20.0 no hay vuelta a Plunk Lite: su migración borra una columna que Plunk Lite necesita.
 
 Punto de partida, no una receta: lo medido el 2026-11-01 con la 0.18.0, en local (arm64), sin claves reales de AWS ni envíos por SES.
 - Ocupa ~1,6 GB sin comprimir y usa Node 24.22.1.

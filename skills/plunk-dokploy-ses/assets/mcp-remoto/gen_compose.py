@@ -32,8 +32,9 @@ CMD ["node", "/app/server.mjs"]
 if not args.npm:
     assert re.fullmatch(r'[0-9a-f]{7,40}', args.commit), 'el commit es un hash, como el que da plunk_lite_latest.py'
     # Fase de compilación: solo apps/mcp y la config de TypeScript que extiende. apps/mcp se saca del
-    # monorepo porque, dentro, npm intenta instalar los workspaces de la raíz. El paquete
-    # @plunk/typescript-config no está en npm, así que se quita de devDependencies y se copia a mano.
+    # monorepo porque npm no entiende sus workspaces (con pnpm, desde sha-2e0ec15, sus dependencias
+    # `workspace:*`). El paquete @plunk/typescript-config no está en npm, así que se quita de
+    # devDependencies y se copia a mano.
     dockerfile = """# syntax=docker/dockerfile:1
 FROM node:22-alpine AS build
 ADD https://github.com/joanproductivo/plunk-lite/archive/""" + args.commit + """.tar.gz /tmp/src.tar.gz
