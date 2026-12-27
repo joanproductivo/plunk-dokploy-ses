@@ -66,7 +66,7 @@ Muchas plataformas (webs de cursos, comunidades, formularios) permiten enviar su
 | 422 `CONTACT_OPTED_OUT` | El destinatario se dio de baja del tema de esa plantilla; no se envía, y el resto de transaccionales le siguen llegando |
 | 422 `OPT_OUT_SEGMENT_MISSING` | Falta el segmento del tema de la plantilla: no se manda a nadie hasta elegir otro o quitar el tema |
 | 401 | Clave mala, o se usó `pk_` en vez de `sk_` |
-| 422 `Request validation failed` | Falta un campo o llega vacío (el detalle dice cuál: p. ej. `subject: String must contain at least 1 character(s)`) |
+| 422 `Request validation failed` | Falta un campo o llega vacío (el detalle dice cuál: p. ej. `subject: Too small: expected string to have >=1 characters`; antes de `sha-7e882f6`, `String must contain at least 1 character(s)`) |
 | 400 | JSON inválido, casi siempre HTML sin escapar |
 
 Si estos emails llevan enlaces de acceso o códigos, pon el tracking en **Marketing only** (sección 4): el seguimiento de clics reescribe los enlaces y los antivirus que los abren automáticamente pueden gastar un enlace de un solo uso antes que la persona.

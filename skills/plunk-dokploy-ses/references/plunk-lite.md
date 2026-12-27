@@ -9,7 +9,7 @@
 
 ## 1. Qué es
 
-[Plunk Lite](https://github.com/joanproductivo/plunk-lite) es un fork **no oficial** de Plunk pensado solo para self-hosting. Lo mantiene una persona, no el equipo de Plunk. Parte de una versión de Plunk (hoy, la 0.17.0, con lo elegido de la 0.18.0, la 0.19.0 y la 0.20.0) y le añade arreglos que aún no están en la oficial, además de una imagen más pequeña. **No lleva relay SMTP:** se envía por la API y el panel, no desde otro programa por SMTP.
+[Plunk Lite](https://github.com/joanproductivo/plunk-lite) es un fork **no oficial** de Plunk pensado solo para self-hosting. Lo mantiene una persona, no el equipo de Plunk. Parte de una versión de Plunk (hoy, la 0.17.0, con lo elegido de la 0.18.0 a la 0.21.0) y le añade arreglos que aún no están en la oficial, además de una imagen más pequeña. **No lleva relay SMTP:** se envía por la API y el panel, no desde otro programa por SMTP.
 
 La imagen se publica en `ghcr.io/joanproductivo/plunk-lite`, es pública y tiene la misma licencia que Plunk (AGPL-3.0). Usa la misma base de datos y las mismas variables que la oficial: se puede pasar de una a otra cambiando la imagen del compose, con dos excepciones: los emails programados (§3) y la oficial 0.20.0 o posterior, que borra una columna que Plunk Lite necesita (§5).
 
@@ -23,9 +23,24 @@ Además lleva arreglos de fallos que la oficial aún no tiene, como las tasas de
 - en un segmento, «igual a» un día acierta también con las fechas guardadas sin hora;
 - la contraseña se comprueba con la base de datos, y GitHub y Google solo entran con un email que el proveedor da por verificado.
 
-Va con Node 24.24.0, la versión de seguridad del 2026-12-07, y desde `sha-2e0ec15` se compila con pnpm, como hará la próxima versión de Plunk; la app no cambia. El detalle está en los commits del repositorio.
+Y los de la 0.21.0, desde `sha-2e62708`, con dos que esa versión oficial aún no lleva (los de `{{código postal}}` y «email igual a»):
+- la ficha de un contacto guarda solo lo que se ha tocado: ya no termina una pausa ni retira un alta pendiente de confirmar, y quitar un campo lo borra;
+- en Contactos, la X del buscador quita también la selección: antes, tras seleccionar todos los que coincidían, la acción en bloque pasaba a toda la lista;
+- en una condición de workflow, el valor toma el tipo del campo: «igual a 1000» sobre un dato de texto ya se cumple;
+- un workflow o un paso se puede renombrar con contactos dentro, sin el 409;
+- `{{código postal}}` (un campo con espacios y acentos) se resuelve en los emails. Con un filtro sigue saliendo vacío: ahí, `{{data["código postal"] | upcase}}`;
+- un email con un estilo que el editor visual borraría se abre en HTML, y pasar a Visual pide confirmación. Cómo se envía no cambia;
+- «email igual a» en segmentos y campañas ya no trata `_` y `%` como comodines; en «contiene» lo siguen siendo;
+- un entero de más de 9007199254740991, en un CSV o en la ficha, se guarda como texto y no pierde cifras;
+- el contenedor arranca sin depender de los servidores de Prisma.
 
-**Lo que tiene la oficial y Plunk Lite no**, porque elige lo que coge de cada versión. De la 0.18.0: programar envíos (`delivery.at`) y limitar repeticiones (`delivery.throttle`, también al entrar en un workflow), `List-Unsubscribe` con enlace propio en envíos headless, y la lista de campos de contacto servida desde Redis, pensada para millones de contactos. De la 0.19.0: la verificación en dos pasos (2FA) al entrar, la detección de phishing (necesita una clave de OpenRouter), las reglas de email entrante, el MCP por HTTP con la `sk_` (`--http`; el de Plunk Lite se sirve con login de GitHub, mcp-remote.md), Turnstile y aceptar los términos al darse de alta. La 0.19.0 oficial rechaza además la `sk_` en `/v1/track`, que Plunk Lite acepta a propósito (ver «API»). De la 0.20.0: varias claves de API por proyecto, con permisos y límites por dominio de envío (su migración copia la `sk_` de cada proyecto como una clave más y borra la columna `projects.secret`, que Plunk Lite necesita: §5), la pestaña Security que explica por qué no llegaron los emails, el login con Authentik y dos idiomas más (árabe y turco).
+El panel tiene modo claro y oscuro (desde `sha-b211691`): sigue al dispositivo, o se elige en el menú Account o con ⌘K, y se guarda en el navegador. Los emails y las páginas públicas se ven siempre en claro.
+
+Valida con zod 4 desde `sha-7e882f6`: en los errores de validación (422 y algunos 400) cambian los códigos y los textos, no el estado ni la forma de la respuesta.
+
+Va con Node 24.24.0, la versión de seguridad del 2026-12-07, y desde `sha-2e0ec15` se compila con pnpm, como la oficial desde la 0.21.0; la app no cambia. El detalle está en los commits del repositorio.
+
+**Lo que tiene la oficial y Plunk Lite no**, porque elige lo que coge de cada versión. De la 0.18.0: programar envíos (`delivery.at`) y limitar repeticiones (`delivery.throttle`, también al entrar en un workflow), `List-Unsubscribe` con enlace propio en envíos headless, y la lista de campos de contacto servida desde Redis, pensada para millones de contactos. De la 0.19.0: la verificación en dos pasos (2FA) al entrar, la detección de phishing (necesita una clave de OpenRouter), las reglas de email entrante, el MCP por HTTP con la `sk_` (`--http`; el de Plunk Lite se sirve con login de GitHub, mcp-remote.md), Turnstile y aceptar los términos al darse de alta. La 0.19.0 oficial rechaza además la `sk_` en `/v1/track`, que Plunk Lite acepta a propósito (ver «API»). De la 0.20.0: varias claves de API por proyecto, con permisos y límites por dominio de envío (su migración copia la `sk_` de cada proyecto como una clave más y borra la columna `projects.secret`, que Plunk Lite necesita: §5), la pestaña Security que explica por qué no llegaron los emails, el login con Authentik y dos idiomas más (árabe y turco). De la 0.21.0: el MCP alojado, al que las apps de IA se conectan iniciando sesión en Plunk (el de Plunk Lite, en mcp-remote.md), la barra lateral plegable y el control de contenido ampliado al correo en frío.
 
 Y añade funciones que la oficial no tiene:
 
@@ -187,6 +202,21 @@ Si en el paso 3 sale `[DLQ] Not allowed`, falta el statement `PlunkDLQ`: vuelve 
 4. Cambia la etiqueta de la imagen en el compose y despliega. Si usas el MCP remoto, regenera su compose con el commit nuevo y despliégalo también (mcp-remote.md §8). Si cambian también los `command` de Postgres o Redis (como en la versión con el lote E4), Docker los recrea y la instalación se corta alrededor de un minuto: despliega fuera de una campaña.
 5. Verifica como en la Fase 1 de SKILL.md. Si algo falla, vuelve a la etiqueta anterior con el mismo compose.
 
+**Si la imagen instalada es anterior a `sha-2e62708`** (lo cogido de la 0.21.0), mira antes:
+- **Segmentos y campañas con «email igual a» o «distinto de» y un `_` o un `%`.** Dejan de ser comodines, así que un segmento puede cambiar de miembros en el primer recálculo, a los 5 minutos de arrancar, y si sigue las entradas y salidas (`trackMembership`), las lanza. Para verlos:
+  ```sql
+  SELECT 'segmento' AS que, name, "trackMembership"::text AS seguimiento FROM segments WHERE jsonb_path_exists(condition,
+    '$.** ? (@.field == "email" && (@.operator == "equals" || @.operator == "notEquals") && @.value like_regex "[_%]")')
+  UNION ALL
+  SELECT 'campaña', name, status::text FROM campaigns WHERE jsonb_path_exists("audienceCondition",
+    '$.** ? (@.field == "email" && (@.operator == "equals" || @.operator == "notEquals") && @.value like_regex "[_%]")');
+  ```
+  Que salga uno no es un fallo: un `_` es normal en una dirección. Solo cambia si había otras direcciones que encajaban con el comodín.
+- **Condiciones de workflow guardadas con el tipo equivocado.** No se corrigen solas: abre la condición, vuelve a escribir su valor y guarda.
+- **Integraciones que leen el código o el texto de un error de validación** (con una imagen anterior a `sha-7e882f6`). `invalid_string` pasa a `invalid_format`, `invalid_enum_value` a `invalid_value`, y «Required» a «Invalid input: expected string, received undefined». Quien mira solo el estado (422, 400) o `INVALID_EMAIL` no nota nada.
+
+No lleva migraciones ni variables nuevas.
+
 **Si la imagen instalada es anterior a `sha-8560953`** (lo cogido de la 0.20.0), mira antes qué cambiará:
 - **Dominios.** Su migración pone en minúsculas los que ya hay y borra las filas repetidas del mismo proyecto (el mismo dominio con otras mayúsculas). Si la que queda no estaba verificada y la otra sí, ese dominio da 403 hasta el siguiente repaso, en 5 minutos o menos. Las repetidas de otro proyecto se quedan como estaban: no reciben y se pueden borrar desde Settings → Domains sin tocar SES. Para verlas antes:
   ```sql
@@ -217,6 +247,7 @@ La skill no mantiene la oficial: investiga antes los cambios de la versión que 
 - **El paso Webhook en su origen.** La oficial, o una Plunk Lite anterior a `sha-f4983cc`, vuelve a seguir las redirecciones a otro dominio con todas las cabeceras (la autorización incluida), la firma y los datos del contacto; vuelve a pedir con GET lo que señala un 303; acepta otra vez variables en el host, y repite un envío cuyo 2xx no pudo leer.
 - **Reintentos del paso Webhook.** Desaparecen, con el botón Retry. Cancela antes las ejecuciones que esperan un reintento (apagar el workflow no basta): la oficial las repetiría sin firma y daría el paso por bueno con cualquier respuesta. Una Plunk Lite anterior a los reintentos las da por fallidas, con aviso, y esos webhooks no salen.
 - **Bajas por rebote o queja.** Vuelven a dar de baja sin lanzar `contact.unsubscribed`: un workflow de bajas deja de enterarse de ellas.
+- **Lo cogido de la 0.21.0.** Una oficial anterior a la 0.21.0, o una Plunk Lite anterior a `sha-2e62708`: guardar la ficha de un contacto vuelve a terminar su pausa (y, en Plunk Lite, a retirar su alta pendiente), y un email con estilos propios vuelve a abrirse en Visual, donde guardarlo los borra. Con esas, y también con la oficial 0.21.0, «email igual a» vuelve a tratar `_` y `%` como comodines (un segmento así puede cambiar de miembros en el siguiente recálculo) y `{{código postal}}` vuelve a salir vacío. Antes de `sha-b211691` no hay modo oscuro, y antes de `sha-7e882f6` vuelven los códigos y textos de error de zod 3.
 - **Lo cogido de la 0.20.0.** Una oficial anterior a la 0.20.0, o una Plunk Lite anterior a `sha-8560953`: una plantilla o campaña guardada con mayúsculas en el dominio del remitente vuelve a dar 403; los segmentos con «igual a» o «distinto de» un día vuelven a la regla vieja en el primer recálculo y lanzan otra vez sus entradas y salidas, y en los workflows `{{email}}` e `{{id}}` vuelven a poder salir de los datos del evento, y los campos `{value, persistent: false}`, a verse como `[object Object]`. Además, un dato que Liquid no puede escribir vuelve a dejar la plantilla sin `{% %}` ni filtros para todos los contactos, hasta reiniciar: esto último pasa también con la oficial, incluida la 0.20.0.
 - **Lo cogido de la 0.19.0.** Una oficial anterior a la 0.19.0, o una Plunk Lite anterior a `sha-addcca9`, vuelve a resolver dos veces el host del paso Webhook (sin la defensa contra el DNS rebinding) y a pedir la tipografía a Google Fonts. La actividad deja de enseñar «Server response» y «Report type»; los datos ya guardados en los eventos se quedan.
 - **Esperas hasta una fecha y su reparto.** Una Plunk Lite anterior a estas funciones no las conoce y falla las ejecuciones que llegan a ellas; la oficial tampoco las tiene. Antes de cambiar de imagen, desactiva los workflows con esperas con fecha. Si solo vuelves a una Plunk Lite anterior al reparto, quita antes el margen de los pasos a los que aún llegarán contactos, nunca durante su ventana (soltaría a todos de golpe).
